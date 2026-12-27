@@ -1,0 +1,50 @@
+:root {
+  /* Palette */
+  --bg: #ffffff;
+  --bg-soft: #f6f6f7;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+
+  --text: #0f1f3d;
+  --text-muted: #4b5563;
+  --text-faint: #6b7280;
+
+  --blue: #1f5aa6;
+  --blue-dark: #174a8b;
+  --blue-dim: rgba(31, 90, 166, 0.08);
+
+  --orange: #e8691e;
+  --orange-light: #c2560f;
+  --orange-dim: rgba(232, 105, 30, 0.1);
+
+  --green: #059669;
+  --green-light: #047857;
+  --green-dim: rgba(5, 150, 105, 0.1);
+
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --fs-display: clamp(32px, 4vw, 52px);
+  --fs-h1: clamp(30px, 4vw, 44px);
+  --fs-h2: clamp(28px, 3.4vw, 40px);
+  --fs-h3: 18px;
+  --fs-lead: 17px;
+  --fs-body: 15px;
+  --fs-small: 13.5px;
+
+  /* Layout & Shape */
+  --container: 1400px;
+  --nav-height: 72px;
+  --section-y: 104px;
+  --grid-gap: 24px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --glass-shadow:
+    0 1px 2px rgba(15, 31, 61, 0.06),
+    0 4px 12px rgba(15, 31, 61, 0.04);
+  --elevated-shadow:
+    0 8px 24px rgba(15, 31, 61, 0.08),
+    0 2px 6px rgba(15, 31, 61, 0.04);
+}
