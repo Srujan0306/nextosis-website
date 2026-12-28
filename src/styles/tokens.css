@@ -1,50 +1,87 @@
 :root {
-  /* Palette */
+  /* Primary Brand Palette — AI-Native Healthcare SaaS */
+  --navy: #10243a;
+  --navy-deep: #0b1929;
+  --navy-soft: #1a3552;
+  --teal: #0f766e;
+  --teal-dark: #0d5e58;
+  --teal-bright: #14b8a6;
+  --teal-dim: rgba(15, 118, 110, 0.08);
+  --teal-border: rgba(15, 118, 110, 0.22);
+
+  /* AI Accent (Reserved exclusively for AI capabilities & UI) */
+  --ai-violet: #6558d3;
+  --ai-violet-dark: #5145b8;
+  --ai-soft: #f0eeff;
+  --ai-border: rgba(101, 88, 211, 0.22);
+
+  /* Surfaces & Neutrals */
   --bg: #ffffff;
-  --bg-soft: #f6f6f7;
+  --bg-soft: #f5f8fa;
   --surface: #ffffff;
-  --surface-2: #fafafa;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
 
-  --text: #0f1f3d;
-  --text-muted: #4b5563;
-  --text-faint: #6b7280;
+  --text: #10243a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
 
-  --blue: #1f5aa6;
-  --blue-dark: #174a8b;
-  --blue-dim: rgba(31, 90, 166, 0.08);
+  /* Functional Semantic Colors */
+  --success: #16a34a;
+  --success-dim: rgba(22, 163, 74, 0.1);
+  --warning: #d97706;
+  --warning-dim: rgba(217, 119, 6, 0.1);
+  --error: #dc2626;
+  --error-dim: rgba(220, 38, 38, 0.1);
+  --info: #2563eb;
+  --info-dim: rgba(37, 99, 235, 0.09);
 
-  --orange: #e8691e;
-  --orange-light: #c2560f;
-  --orange-dim: rgba(232, 105, 30, 0.1);
-
-  --green: #059669;
-  --green-light: #047857;
-  --green-dim: rgba(5, 150, 105, 0.1);
+  /* Legacy token aliases (keep existing Phase 1 sections consistent until Phases C–E) */
+  --blue: var(--teal);
+  --blue-dark: var(--teal-dark);
+  --blue-dim: var(--teal-dim);
+  --orange: var(--warning);
+  --orange-light: #b45309;
+  --orange-dim: var(--warning-dim);
+  --green: var(--success);
+  --green-light: #15803d;
+  --green-dim: var(--success-dim);
 
   /* Typography */
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --fs-display: clamp(32px, 4vw, 52px);
-  --fs-h1: clamp(30px, 4vw, 44px);
-  --fs-h2: clamp(28px, 3.4vw, 40px);
+  --fs-display: clamp(36px, 4.4vw, 56px);
+  --fs-h1: clamp(32px, 4vw, 48px);
+  --fs-h2: clamp(28px, 3.2vw, 40px);
   --fs-h3: 18px;
   --fs-lead: 17px;
   --fs-body: 15px;
   --fs-small: 13.5px;
 
   /* Layout & Shape */
-  --container: 1400px;
+  --container: 1280px;
   --nav-height: 72px;
-  --section-y: 104px;
+  --section-y: 96px;
   --grid-gap: 24px;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
+
+  /* Restrained Enterprise Shadows */
+  --shadow-xs: 0 1px 2px rgba(16, 36, 58, 0.05);
   --glass-shadow:
-    0 1px 2px rgba(15, 31, 61, 0.06),
-    0 4px 12px rgba(15, 31, 61, 0.04);
+    0 1px 3px rgba(16, 36, 58, 0.05),
+    0 6px 18px rgba(16, 36, 58, 0.04);
   --elevated-shadow:
-    0 8px 24px rgba(15, 31, 61, 0.08),
-    0 2px 6px rgba(15, 31, 61, 0.04);
+    0 12px 32px rgba(16, 36, 58, 0.09),
+    0 3px 10px rgba(16, 36, 58, 0.04);
+  --hero-shadow:
+    0 24px 64px rgba(16, 36, 58, 0.12),
+    0 6px 18px rgba(16, 36, 58, 0.05);
+
+  /* Motion Timing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-micro: 180ms;
+  --t-ui: 240ms;
+  --t-reveal: 520ms;
 }

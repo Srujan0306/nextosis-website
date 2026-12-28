@@ -1,223 +1,123 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-} from 'lucide-react';
-import { HERO_DATA, HERO_SLIDES } from '../../data/site';
+import { ArrowRight, CheckCircle2, FileText, Sparkles } from 'lucide-react';
 
 export function HeroSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
-  const touchStartX = useRef<number | null>(null);
-
-  const totalSlides = HERO_SLIDES.length;
-  const currentSlide = HERO_SLIDES[activeIndex];
-
-  const goTo = useCallback(
-    (index: number) => {
-      setActiveIndex((index + totalSlides) % totalSlides);
-    },
-    [totalSlides],
-  );
-
-  const nextSlide = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
-  const prevSlide = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo]);
-
-  useEffect(() => {
-    if (isPaused || isHoveredOrFocused) return;
-
-    const timer = window.setInterval(() => {
-      if (!document.hidden) {
-        setActiveIndex((prev) => (prev + 1) % totalSlides);
-      }
-    }, 6000);
-
-    return () => window.clearInterval(timer);
-  }, [isPaused, isHoveredOrFocused, totalSlides]);
-
   const scrollToSection = (href: string) => {
     document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <header id="top" className="hero" data-scene-id="hero-hospital-overview">
-      <div className="hero-grid-bg" aria-hidden="true" />
-      <div className="container">
-        <div className="hero-inner">
-          <div>
-            <div className="hero-badge">
-              <span className="hero-badge-dot" aria-hidden="true" />
-              <span>{HERO_DATA.badge}</span>
-            </div>
-
-            <h1 className="hero-title">{HERO_DATA.headline}</h1>
-            <p className="hero-desc">{HERO_DATA.description}</p>
-
-            <div className="hero-actions">
-              <a
-                href={HERO_DATA.primaryCta.href}
-                className="btn btn-primary"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(HERO_DATA.primaryCta.href);
-                }}
-              >
-                <span>{HERO_DATA.primaryCta.label}</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </a>
-
-              <a
-                href={HERO_DATA.secondaryCta.href}
-                className="btn btn-outline"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(HERO_DATA.secondaryCta.href);
-                }}
-              >
-                {HERO_DATA.secondaryCta.label}
-              </a>
-            </div>
-
-            <ul className="hero-points">
-              {HERO_DATA.highlights.map((item) => (
-                <li key={item} className="hero-point">
-                  <Check size={17} aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+    <section id="top" className="saas-hero" aria-labelledby="hero-heading">
+      <div className="saas-hero-bg" aria-hidden="true" />
+      <div className="container saas-hero-grid">
+        {/* Left: Crisp Enterprise Copy */}
+        <div className="saas-hero-copy">
+          <div className="saas-hero-badge">
+            <span className="saas-hero-badge-dot" aria-hidden="true" />
+            <span>Made in India · Connected Healthcare Platform</span>
           </div>
 
-          <div
-            className="hero-carousel"
-            onMouseEnter={() => setIsHoveredOrFocused(true)}
-            onMouseLeave={() => setIsHoveredOrFocused(false)}
-            onFocus={() => setIsHoveredOrFocused(true)}
-            onBlur={() => setIsHoveredOrFocused(false)}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') nextSlide();
-              if (e.key === 'ArrowLeft') prevSlide();
-            }}
-            onTouchStart={(e) => {
-              touchStartX.current = e.touches[0].clientX;
-            }}
-            onTouchEnd={(e) => {
-              if (touchStartX.current === null) return;
-              const diff = touchStartX.current - e.changedTouches[0].clientX;
-              if (diff > 40) nextSlide();
-              if (diff < -40) prevSlide();
-              touchStartX.current = null;
-            }}
-            tabIndex={0}
-            aria-roledescription="carousel"
-            aria-label="Nextosis products"
-          >
-            <div className="mock-window">
-              <div className="mock-bar">
-                <div className="mock-dots" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <div className="mock-url">{currentSlide.url}</div>
-              </div>
+          <h1 id="hero-heading" className="saas-hero-title">
+            One Intelligent Platform for Your Entire Hospital
+          </h1>
 
-              <div className="carousel-track" aria-live="polite">
-                <figure
-                  className="carousel-slide"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${activeIndex + 1} of ${totalSlides}: ${currentSlide.title}`}
-                >
-                  <img
-                    src={currentSlide.image}
-                    alt={currentSlide.alt}
-                    width={currentSlide.width}
-                    height={currentSlide.height}
-                    className="mock-slide-img"
-                  />
-                </figure>
-              </div>
-            </div>
+          <p className="saas-hero-subtitle">
+            Connect clinical workflows, hospital operations, staff, inventory,
+            and security in one integrated system built for the way Indian
+            healthcare works.
+          </p>
 
-            <div className="carousel-meta-bar">
-              <div className="carousel-caption-block">
-                <div className="mock-slide-title">{currentSlide.title}</div>
-                <div className="mock-slide-caption">{currentSlide.caption}</div>
-              </div>
+          <div className="saas-hero-ctas">
+            <a
+              href="#contact"
+              className="btn saas-cta-btn saas-hero-btn-primary"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('#contact');
+              }}
+            >
+              <span>Request a Demo</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </a>
 
-              <div className="carousel-controls">
-                <button
-                  type="button"
-                  className="carousel-arrow"
-                  onClick={() => setIsPaused((p) => !p)}
-                  aria-label={isPaused ? 'Play the slides' : 'Pause the slides'}
-                  aria-pressed={isPaused}
-                >
-                  {isPaused ? <Play size={14} /> : <Pause size={14} />}
-                </button>
-                <button
-                  type="button"
-                  className="carousel-arrow"
-                  onClick={prevSlide}
-                  aria-label="Previous product"
-                >
-                  <ChevronLeft size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="carousel-arrow"
-                  onClick={nextSlide}
-                  aria-label="Next product"
-                >
-                  <ChevronRight size={15} />
-                </button>
-              </div>
-            </div>
-
-            <div className="carousel-bottom-row">
-              <div className="carousel-dots" role="tablist" aria-label="Slide selector">
-                {HERO_SLIDES.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    role="tab"
-                    className={`carousel-dot ${idx === activeIndex ? 'active' : ''}`}
-                    onClick={() => goTo(idx)}
-                    aria-label={`Show ${slide.title}`}
-                    aria-selected={idx === activeIndex}
-                  />
-                ))}
-              </div>
-              <p className="hero-sample-note">{HERO_DATA.carouselCaption}</p>
-            </div>
+            <a
+              href="#platform"
+              className="btn saas-hero-btn-secondary"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('#platform');
+              }}
+            >
+              Explore the Platform
+            </a>
           </div>
+
+          <ul className="saas-hero-checks" aria-label="Core advantages">
+            <li>
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>Single record from registration to discharge</span>
+            </li>
+            <li>
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>Pen on tablet in local languages &amp; English</span>
+            </li>
+            <li>
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>Cloud or on-premise — same features</span>
+            </li>
+          </ul>
         </div>
 
-        <div className="hero-strip">
-          <span className="hero-strip-label">{HERO_DATA.stripEyebrow}</span>
-          <div className="hero-strip-pills">
-            {HERO_DATA.stripProducts.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="hero-strip-pill"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(item.href);
-                }}
-              >
-                {item.label}
-              </a>
-            ))}
+        {/* Right: Layered Real SaaS Dashboard Composition (Sample Data) */}
+        <div className="saas-hero-visual" aria-label="Nextosis platform dashboard preview using sample data">
+          <div className="saas-main-frame">
+            <div className="saas-frame-bar">
+              <span className="saas-frame-label">Nextosis™ Command Desk</span>
+              <span className="saas-frame-sample">Sample data</span>
+            </div>
+            <div className="saas-frame-body">
+              <img
+                src="/img/hero/home.webp"
+                alt="Nextosis hospital operations dashboard with today's appointments and queues (sample data)"
+                width={1100}
+                height={588}
+                className="saas-frame-img"
+              />
+            </div>
+          </div>
+
+          {/* Floating Contextual Card 1: Doctor Desk Snapshot */}
+          <div className="saas-float-card saas-float-card--queue">
+            <div className="saas-float-head">
+              <FileText size={14} aria-hidden="true" />
+              <span>OPD &amp; Lab Flow</span>
+            </div>
+            <img
+              src="/img/hero/doctor.webp"
+              alt="Doctor Desk queue view (sample data)"
+              width={1100}
+              height={588}
+              className="saas-float-img"
+              loading="lazy"
+            />
+          </div>
+
+          {/* Floating Contextual Card 2: Verified AI Capability Highlight */}
+          <div className="saas-float-card saas-float-card--ai">
+            <div className="saas-ai-pill">
+              <Sparkles size={13} aria-hidden="true" />
+              <span>Nextosis AI</span>
+            </div>
+            <p className="saas-ai-note">
+              Reads scanned documents and answers staff questions from your own
+              hospital policies.
+            </p>
+            <div className="saas-ai-tags">
+              <span>Document OCR</span>
+              <span>Policy Q&amp;A</span>
+            </div>
           </div>
         </div>
       </div>
-    </header>
+    </section>
   );
 }
