@@ -5,20 +5,30 @@ import { useScrollReveal } from '../../hooks/useScrollReveal';
 
 export function PlatformTabsSection() {
   const [activeId, setActiveId] = useState(PLATFORM_TABS[0].id);
-  const { ref, visible } = useScrollReveal<HTMLElement>(0.1);
+  const [direction, setDirection] = useState<'next' | 'prev'>('next');
+  const { ref, visible } = useScrollReveal<HTMLElement>(0.15);
 
   const activeIndex = PLATFORM_TABS.findIndex((t) => t.id === activeId);
   const activeTab = PLATFORM_TABS[activeIndex] ?? PLATFORM_TABS[0];
+
+  const selectTab = (nextId: string) => {
+    const nextIdx = PLATFORM_TABS.findIndex((t) => t.id === nextId);
+    if (nextIdx === -1 || nextId === activeId) return;
+    setDirection(nextIdx > activeIndex ? 'next' : 'prev');
+    setActiveId(nextId);
+  };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       const next = PLATFORM_TABS[(activeIndex + 1) % PLATFORM_TABS.length];
+      setDirection('next');
       setActiveId(next.id);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       const prev =
         PLATFORM_TABS[(activeIndex - 1 + PLATFORM_TABS.length) % PLATFORM_TABS.length];
+      setDirection('prev');
       setActiveId(prev.id);
     }
   };
@@ -61,7 +71,7 @@ export function PlatformTabsSection() {
                 aria-controls={`panel-${tab.id}`}
                 tabIndex={isActive ? 0 : -1}
                 className={`saas-tab-btn ${isActive ? 'is-active' : ''}`}
-                onClick={() => setActiveId(tab.id)}
+                onClick={() => selectTab(tab.id)}
               >
                 {tab.label}
               </button>
@@ -75,7 +85,7 @@ export function PlatformTabsSection() {
           key={activeTab.id}
           role="tabpanel"
           aria-labelledby={`tab-${activeTab.id}`}
-          className="saas-tab-panel"
+          className={`saas-tab-panel saas-tab-panel--${direction}`}
         >
           <div className="saas-tab-copy">
             <span className={`saas-tab-eyebrow saas-link--${activeTab.tone}`}>

@@ -2223,3 +2223,313 @@ body {
     justify-content: center;
   }
 }
+
+/* =====================================================
+   Phase H: Premium Motion & Micro-Interaction Refinements
+   CSS-first, GPU transform/opacity only, strictly reduced-motion safe
+===================================================== */
+
+/* 1. Hero Line-by-Line Stagger + Gentle Desktop Float */
+.saas-hero-line {
+  display: inline-block;
+  animation: saasRiseIn 540ms var(--ease-out) both;
+  animation-delay: calc(var(--line-i, 0) * 80ms);
+}
+
+.saas-hero-title {
+  animation: none;
+}
+
+@keyframes saasFloatSoft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (min-width: 1025px) {
+  .saas-float-card--queue {
+    animation:
+      saasRiseIn 560ms var(--ease-out) 300ms both,
+      saasFloatSoft 8s ease-in-out 900ms infinite;
+  }
+  .saas-float-card--ai {
+    animation:
+      saasRiseIn 560ms var(--ease-out) 380ms both,
+      saasFloatSoft 7s ease-in-out 1300ms infinite;
+  }
+}
+
+/* 2. Navbar Active Scroll-Spy Underline + Mega-Menu Item Stagger */
+.saas-nav-link {
+  position: relative;
+}
+
+.saas-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--teal);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--t-ui) var(--ease-out);
+}
+
+.saas-nav-link.is-active {
+  color: var(--teal);
+}
+
+.saas-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.saas-mega-item {
+  animation: saasMenuItemIn 220ms var(--ease-out) both;
+  animation-delay: calc(var(--menu-i, 0) * 24ms);
+}
+
+@keyframes saasMenuItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 3. Product Cards: Subtle Desktop Fine-Pointer 3D Tilt + Icon Micro-Motion */
+@media (hover: hover) and (pointer: fine) {
+  .saas-product-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform var(--t-card) var(--ease-spring),
+      box-shadow var(--t-card) var(--ease-out),
+      border-color var(--t-card) var(--ease-out);
+    will-change: transform;
+  }
+
+  .saas-product-card:hover {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
+    border-color: var(--teal-border);
+  }
+
+  .saas-product-card--violet:hover {
+    border-color: rgba(101, 88, 211, 0.42);
+  }
+
+  .saas-product-icon {
+    transition: transform var(--t-card) var(--ease-spring);
+  }
+
+  .saas-product-card:hover .saas-product-icon {
+    transform: scale(1.08) translateY(-1px);
+  }
+}
+
+/* 4. Interactive Platform Tabs: Directional Crossfade + Slide */
+.saas-tab-panel--next {
+  animation: saasTabNext 280ms var(--ease-out);
+}
+
+.saas-tab-panel--prev {
+  animation: saasTabPrev 280ms var(--ease-out);
+}
+
+@keyframes saasTabNext {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes saasTabPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 5. Connected Workflow: One-Shot Sequential Highlight & Connector Wave */
+.saas-workflow-icon {
+  transition: transform var(--t-ui) var(--ease-spring);
+}
+
+.saas-workflow-card:hover .saas-workflow-icon {
+  transform: scale(1.09);
+}
+
+@keyframes saasStepPulse {
+  0% {
+    border-color: var(--border);
+  }
+  45% {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  }
+  100% {
+    border-color: var(--border);
+  }
+}
+
+@keyframes saasConnectorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.saas-workflow-section.is-revealed .saas-workflow-card {
+  animation: saasStepPulse 700ms var(--ease-out) 1 both;
+  animation-delay: calc(var(--step-i, 0) * 140ms + 220ms);
+}
+
+.saas-workflow-section.is-revealed .saas-workflow-arrow {
+  animation: saasConnectorIn 360ms var(--ease-out) 1 both;
+  animation-delay: calc(var(--step-i, 0) * 140ms + 320ms);
+}
+
+/* 6. AI Section: Restrained Indicator Pulse + Connector Draw */
+@keyframes saasAiPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.saas-ai-badge svg {
+  animation: saasAiPulse 2.8s ease-in-out infinite;
+}
+
+.saas-ai-connector-line {
+  transform-origin: center;
+  transform: scaleX(0.2);
+  opacity: 0.4;
+  transition: transform 600ms var(--ease-out) 220ms, opacity 500ms var(--ease-out) 220ms;
+}
+
+.saas-ai-section.is-revealed .saas-ai-connector-line {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* 7. Buttons & CTAs: Smooth Trailing Arrow Nudge + Gentle CTA Glow Shift */
+.saas-cta-btn svg,
+.saas-final-btn-primary svg,
+.saas-ai-cta svg,
+.saas-tab-cta svg,
+.saas-deploy-link svg,
+.saas-brochure-link svg {
+  transition: transform var(--t-micro) var(--ease-out);
+}
+
+.saas-cta-btn:hover svg,
+.saas-final-btn-primary:hover svg,
+.saas-ai-cta:hover svg,
+.saas-tab-cta:hover svg,
+.saas-deploy-link:hover svg,
+.saas-brochure-link:hover svg {
+  transform: translateX(3px);
+}
+
+@keyframes saasCtaGlowShift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(10px, -6px, 0);
+    opacity: 1;
+  }
+}
+
+.saas-final-cta-glow {
+  animation: saasCtaGlowShift 12s ease-in-out infinite;
+}
+
+/* 8. Footer Columns: Progressive Stagger (Always Visible Fallback Safe) */
+@keyframes saasFooterColIn {
+  from {
+    opacity: 0.85;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.site-footer.is-revealed .footer-grid > div {
+  animation: saasFooterColIn 420ms var(--ease-out) 1 both;
+}
+.site-footer.is-revealed .footer-grid > div:nth-child(2) {
+  animation-delay: 55ms;
+}
+.site-footer.is-revealed .footer-grid > div:nth-child(3) {
+  animation-delay: 110ms;
+}
+.site-footer.is-revealed .footer-grid > div:nth-child(4) {
+  animation-delay: 165ms;
+}
+
+/* 9. Strict Reduced-Motion Override for ALL Phase H Animations */
+@media (prefers-reduced-motion: reduce) {
+  .saas-hero-line,
+  .saas-float-card--queue,
+  .saas-float-card--ai,
+  .saas-mega-item,
+  .saas-tab-panel--next,
+  .saas-tab-panel--prev,
+  .saas-workflow-section.is-revealed .saas-workflow-card,
+  .saas-workflow-section.is-revealed .saas-workflow-arrow,
+  .saas-ai-badge svg,
+  .saas-final-cta-glow,
+  .site-footer.is-revealed .footer-grid > div {
+    animation: none !important;
+  }
+
+  .saas-product-card,
+  .saas-product-icon,
+  .saas-nav-link::after,
+  .saas-workflow-icon,
+  .saas-ai-connector-line,
+  .saas-cta-btn svg,
+  .saas-final-btn-primary svg,
+  .saas-ai-cta svg,
+  .saas-tab-cta svg,
+  .saas-deploy-link svg,
+  .saas-brochure-link svg {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .saas-ai-connector-line {
+    opacity: 1 !important;
+    transform: scaleX(1) !important;
+  }
+}

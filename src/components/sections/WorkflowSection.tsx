@@ -49,7 +49,7 @@ const WORKFLOW_STEPS = [
 ];
 
 export function WorkflowSection() {
-  const { ref, visible } = useScrollReveal<HTMLElement>(0.1);
+  const { ref, visible } = useScrollReveal<HTMLElement>(0.18);
 
   return (
     <section
@@ -75,7 +75,10 @@ export function WorkflowSection() {
             <li
               key={num}
               className="saas-workflow-item saas-stagger-item"
-              style={{ ['--stagger' as string]: `${idx * 65}ms` }}
+              style={{
+                ['--stagger' as string]: `${idx * 70}ms`,
+                ['--step-i' as string]: idx,
+              }}
             >
               <div className="saas-workflow-card">
                 <div className="saas-workflow-top">

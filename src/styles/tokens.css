@@ -81,7 +81,9 @@
 
   /* Motion Timing */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1);
   --t-micro: 180ms;
   --t-ui: 240ms;
+  --t-card: 280ms;
   --t-reveal: 520ms;
 }

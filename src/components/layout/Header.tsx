@@ -30,6 +30,7 @@ export function Header() {
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
   const dropdownRef = useRef<HTMLLIElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const openSourceRef = useRef<'hover' | 'click' | null>(null);
@@ -90,7 +91,34 @@ export function Header() {
   useEffect(() => {
     setMenuOpen(false);
     setProductsOpen(false);
-  }, [location.pathname]);
+    if (!isHome) setActiveSection('');
+  }, [location.pathname, isHome]);
+
+  // Lightweight IntersectionObserver scroll-spy (homepage only)
+  useEffect(() => {
+    if (!isHome || typeof IntersectionObserver === 'undefined') return;
+    const ids = CENTER_LINKS.map((l) => l.href.replace(/^#/, ''));
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          const next = `#${visible[0].target.id}`;
+          setActiveSection((prev) => (prev === next ? prev : next));
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.2, 0.4] },
+    );
+
+    elements.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [isHome]);
 
   const resolveAnchorHref = (href: string) => (isHome ? href : `/${href}`);
 
@@ -173,7 +201,7 @@ export function Header() {
                 {productsOpen && (
                   <div className="saas-mega-menu" role="menu" aria-label="Nextosis Products">
                     <div className="saas-mega-grid">
-                      {PRODUCTS_LIST.map((product) => {
+                      {PRODUCTS_LIST.map((product, idx) => {
                         const tone = PRODUCT_TONE[product.id] ?? 'teal';
                         return (
                           <a
@@ -181,6 +209,7 @@ export function Header() {
                             href={resolveAnchorHref(`#${product.id}`)}
                             role="menuitem"
                             className="saas-mega-item"
+                            style={{ ['--menu-i' as string]: idx }}
                             onClick={(e) => {
                               e.preventDefault();
                               handleAnchorClick(`#${product.id}`);
@@ -221,9 +250,11 @@ export function Header() {
                 <li key={item.label}>
                   <a
                     href={resolveAnchorHref(item.href)}
-                    className="saas-nav-link"
+                    className={`saas-nav-link ${activeSection === item.href ? 'is-active' : ''}`}
+                    aria-current={activeSection === item.href ? 'true' : undefined}
                     onClick={(e) => {
                       e.preventDefault();
+                      setActiveSection(item.href);
                       handleAnchorClick(item.href);
                     }}
                   >

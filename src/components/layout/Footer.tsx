@@ -2,6 +2,7 @@ import { Mail, MapPin, Phone } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FOOTER_DATA } from '../../data/footer';
 import { BRAND } from '../../data/site';
+import { useScrollReveal } from '../../hooks/useScrollReveal';
 
 interface FooterProps {
   onRequestBrochure?: () => void;
@@ -52,6 +53,7 @@ export function Footer({ onRequestBrochure }: FooterProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
+  const { ref: footerRef, visible: footerVisible } = useScrollReveal<HTMLElement>(0.12);
 
   const resolveAnchorHref = (href: string) => (isHome ? href : `/${href}`);
 
@@ -67,7 +69,10 @@ export function Footer({ onRequestBrochure }: FooterProps) {
   };
 
   return (
-    <footer className="site-footer">
+    <footer
+      ref={footerRef}
+      className={`site-footer ${footerVisible ? 'is-revealed' : ''}`}
+    >
       <div className="container">
         <div className="footer-grid">
           <div>

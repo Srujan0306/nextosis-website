@@ -17,7 +17,15 @@ export function HeroSection() {
           </div>
 
           <h1 id="hero-heading" className="saas-hero-title">
-            One Intelligent Platform for Your Entire Hospital
+            <span className="saas-hero-line" style={{ ['--line-i' as string]: 0 }}>
+              One Intelligent
+            </span>{' '}
+            <span className="saas-hero-line" style={{ ['--line-i' as string]: 1 }}>
+              Platform for Your
+            </span>{' '}
+            <span className="saas-hero-line" style={{ ['--line-i' as string]: 2 }}>
+              Entire Hospital
+            </span>
           </h1>
 
           <p className="saas-hero-subtitle">
