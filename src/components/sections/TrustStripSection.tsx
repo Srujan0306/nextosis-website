@@ -1,21 +1,45 @@
-import { Cloud, Cpu, Globe, Layers, ShieldCheck } from 'lucide-react';
+import { Cloud, Globe, Layers, MonitorSmartphone } from 'lucide-react';
 
 const TRUST_ITEMS = [
-  { icon: Layers, label: 'One integrated platform' },
-  { icon: ShieldCheck, label: 'Designed for Indian healthcare' },
-  { icon: Cloud, label: 'Cloud or on-premise deployment' },
-  { icon: Cpu, label: 'Works with existing hardware' },
-  { icon: Globe, label: 'Multilingual patient forms' },
+  {
+    icon: Layers,
+    label: 'One connected system',
+    detail: 'From registration to discharge',
+    tone: 'blue' as const,
+  },
+  {
+    icon: Globe,
+    label: '22 Indian languages',
+    detail: 'For patient forms',
+    tone: 'teal' as const,
+  },
+  {
+    icon: MonitorSmartphone,
+    label: 'Computer, tablet & phone',
+    detail: 'Every desk stays in sync',
+    tone: 'blue' as const,
+  },
+  {
+    icon: Cloud,
+    label: 'Cloud or on-premise',
+    detail: 'Same features & support',
+    tone: 'teal' as const,
+  },
 ];
 
 export function TrustStripSection() {
   return (
-    <section className="saas-trust-strip" aria-label="Platform highlights">
-      <div className="container saas-trust-inner">
-        {TRUST_ITEMS.map(({ icon: Icon, label }) => (
-          <div key={label} className="saas-trust-item">
-            <Icon size={17} aria-hidden="true" className="saas-trust-icon" />
-            <span>{label}</span>
+    <section className="saas-trust-strip s4-trust-strip" aria-label="Verified platform capabilities">
+      <div className="container s4-trust-grid">
+        {TRUST_ITEMS.map(({ icon: Icon, label, detail, tone }) => (
+          <div key={label} className={`s4-trust-item s4-trust-item--${tone}`}>
+            <span className="s4-trust-icon" aria-hidden="true">
+              <Icon size={18} />
+            </span>
+            <div className="s4-trust-copy">
+              <span className="s4-trust-label">{label}</span>
+              <span className="s4-trust-detail">{detail}</span>
+            </div>
           </div>
         ))}
       </div>

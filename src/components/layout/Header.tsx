@@ -97,8 +97,15 @@ export function Header() {
   // Lightweight IntersectionObserver scroll-spy (homepage only)
   useEffect(() => {
     if (!isHome || typeof IntersectionObserver === 'undefined') return;
-    const ids = CENTER_LINKS.map((l) => l.href.replace(/^#/, ''));
-    const elements = ids
+    const navIds = new Set(CENTER_LINKS.map((l) => l.href.replace(/^#/, '')));
+    const trackedIds = [
+      'top',
+      'projects',
+      'workflow',
+      'contact',
+      ...CENTER_LINKS.map((l) => l.href.replace(/^#/, '')),
+    ];
+    const elements = trackedIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
     if (elements.length === 0) return;
@@ -108,16 +115,28 @@ export function Header() {
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          const next = `#${visible[0].target.id}`;
-          setActiveSection((prev) => (prev === next ? prev : next));
-        }
+        const topId = visible[0]?.target.id;
+        if (!topId) return;
+        const next = navIds.has(topId) ? `#${topId}` : '';
+        setActiveSection((prev) => (prev === next ? prev : next));
       },
       { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.2, 0.4] },
     );
 
     elements.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+
+    const onTopCheck = () => {
+      if (window.scrollY < 240) {
+        setActiveSection('');
+      }
+    };
+    onTopCheck();
+    window.addEventListener('scroll', onTopCheck, { passive: true });
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onTopCheck);
+    };
   }, [isHome]);
 
   const resolveAnchorHref = (href: string) => (isHome ? href : `/${href}`);
@@ -141,7 +160,7 @@ export function Header() {
         Skip to main content
       </a>
       <header
-        className={`saas-nav ${isScrolled ? 'is-scrolled' : ''}`}
+        className={`saas-nav s15-nav ${isScrolled ? 'is-scrolled' : ''}`}
         role="banner"
       >
         <div className="container saas-nav-inner">

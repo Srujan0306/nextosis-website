@@ -71,7 +71,7 @@ export function Footer({ onRequestBrochure }: FooterProps) {
   return (
     <footer
       ref={footerRef}
-      className={`site-footer ${footerVisible ? 'is-revealed' : ''}`}
+      className={`site-footer pjf-footer-dark s10-footer ${footerVisible ? 'is-revealed' : ''}`}
     >
       <div className="container">
         <div className="footer-grid">

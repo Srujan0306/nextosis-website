@@ -125,22 +125,23 @@ export function ContactSection({ brochureRequestedAt }: ContactSectionProps) {
     <SectionWrapper
       id="contact"
       variant="soft"
+      className="s10-contact-section"
       sceneHook={{ sceneId: 'contact-desk', cameraAnchor: 'reception' }}
     >
-      <div className="contact-grid">
+      <div className="contact-grid s10-contact-grid">
         <div>
-          <span className="eyebrow">{CONTACT_DATA.eyebrow}</span>
+          <span className="s10-eyebrow-blue">{CONTACT_DATA.eyebrow}</span>
           <h2 className="section-title">{CONTACT_DATA.title}</h2>
           <p className="section-subtitle">{CONTACT_DATA.subtitle}</p>
 
-          <div className="contact-channels">
+          <div className="contact-channels s10-channels">
             {CONTACT_DATA.channels.map((ch) => (
               <a
                 key={ch.id}
                 href={ch.href}
                 target={ch.isExternal ? '_blank' : undefined}
                 rel={ch.isExternal ? 'noopener noreferrer' : undefined}
-                className="contact-channel"
+                className={`contact-channel s10-channel s10-ch--${ch.id}`}
                 onClick={(e) => {
                   if (ch.isBrochureTrigger) {
                     e.preventDefault();
@@ -155,8 +156,12 @@ export function ContactSection({ brochureRequestedAt }: ContactSectionProps) {
                 }}
               >
                 <div
-                  className={`icon-box ${
-                    ch.id === 'whatsapp' ? 'icon-box--green' : ''
+                  className={`s10-ch-icon ${
+                    ch.id === 'whatsapp'
+                      ? 'is-green'
+                      : ch.id === 'phone'
+                        ? 'is-teal'
+                        : 'is-blue'
                   }`}
                 >
                   <ChannelIcon id={ch.id} />
@@ -170,7 +175,7 @@ export function ContactSection({ brochureRequestedAt }: ContactSectionProps) {
           </div>
         </div>
 
-        <div className="contact-form-card">
+        <div className="contact-form-card s10-form-card">
           <div className="contact-form-head">
             <h3>{CONTACT_DATA.form.heading}</h3>
             <p>{CONTACT_DATA.form.subtitle}</p>
@@ -317,7 +322,7 @@ export function ContactSection({ brochureRequestedAt }: ContactSectionProps) {
             <div className="form-field form-field--full">
               <button
                 type="submit"
-                className="btn btn-primary form-submit"
+                className="btn s10-submit-btn form-submit"
                 disabled={!consent || submitting}
                 aria-describedby={!consent ? 'cf-consent-hint' : undefined}
               >

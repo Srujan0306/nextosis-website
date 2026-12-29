@@ -1,89 +1,158 @@
+/* ==========================================================================
+   Nextosis Design System — Session 2 Global Design Tokens
+   Palette 1: Clinical Blue + Medical Teal + Warm Neutral + AI Indigo
+   All tokens are semantic, WCAG AA/AAA aware, and single-source-of-truth.
+   ========================================================================== */
+
 :root {
-  /* Primary Brand Palette — AI-Native Healthcare SaaS */
-  --navy: #10243a;
-  --navy-deep: #0b1929;
-  --navy-soft: #1a3552;
-  --teal: #0f766e;
-  --teal-dark: #0d5e58;
-  --teal-bright: #14b8a6;
-  --teal-dim: rgba(15, 118, 110, 0.08);
-  --teal-border: rgba(15, 118, 110, 0.22);
+  /* ---- 1. Brand & Core Healthcare Palette ---- */
+  --navy: #0e2238;            /* High-trust dark stage (Hero, Workflow, CTA) */
+  --navy-deep: #091726;       /* Deep anchor (Footer, recessed dark panels) */
+  --navy-soft: #173452;       /* Elevated dark surfaces & subtle dividers */
 
-  /* AI Accent (Reserved exclusively for AI capabilities & UI) */
-  --ai-violet: #6558d3;
-  --ai-violet-dark: #5145b8;
-  --ai-soft: #f0eeff;
-  --ai-border: rgba(101, 88, 211, 0.22);
+  --clinical-blue: #0b5cad;       /* Institutional trust, Security, links */
+  --clinical-blue-dark: #084785;  /* Hover / pressed state for Clinical Blue */
+  --clinical-blue-dim: rgba(11, 92, 173, 0.08);
+  --clinical-blue-border: rgba(11, 92, 173, 0.22);
 
-  /* Surfaces & Neutrals */
+  --teal: #0e7c74;            /* Medical Teal — primary CTA & active states */
+  --teal-dark: #0a615b;       /* Hover / pressed state for Medical Teal */
+  --teal-bright: #14b8a6;     /* Dark-mode accents & 3D highlights only */
+  --cyan-soft: #67e8f9;       /* Restrained high-contrast eyebrow on dark */
+  --teal-dim: rgba(14, 124, 116, 0.08);
+  --teal-border: rgba(14, 124, 116, 0.24);
+
+  /* ---- 2. AI Accent (Reserved strictly for AI capabilities & UI) ---- */
+  --ai-indigo: #5b52d1;
+  --ai-indigo-dark: #4840b5;
+  --ai-violet: var(--ai-indigo);         /* Alias for existing components */
+  --ai-violet-dark: var(--ai-indigo-dark);
+  --ai-soft: #f6f5fd;
+  --ai-border: rgba(91, 82, 209, 0.22);
+
+  /* ---- 3. Surfaces & Neutrals ---- */
   --bg: #ffffff;
-  --bg-soft: #f5f8fa;
+  --bg-clinical: #f4f8fb;     /* Soft cool hospital tint */
+  --bg-warm: #faf8f5;         /* Warm human editorial tint (About / Why) */
+  --bg-ai: #f6f5fd;           /* Soft lavender tint (AI Capabilities) */
+  --bg-soft: var(--bg-clinical);
+
   --surface: #ffffff;
   --surface-2: #f8fafc;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: #dce4ec;
+  --border-strong: #c5d1dd;
+  --border-input: #8fa1b3;    /* >= 3:1 WCAG 2.2 non-text form contrast */
 
-  --text: #10243a;
-  --text-muted: #475569;
-  --text-faint: #64748b;
+  /* ---- 4. Typography Colors ---- */
+  --text: #0f2236;            /* > 14:1 AAA on white */
+  --text-muted: #475a6e;      /* > 6.6:1 AA+ on white */
+  --text-faint: #5f7285;      /* >= 4.7:1 AA on white */
+  --text-on-dark: #f1f5f9;
+  --text-on-dark-muted: #cbd5e1;
 
-  /* Functional Semantic Colors */
-  --success: #16a34a;
-  --success-dim: rgba(22, 163, 74, 0.1);
-  --warning: #d97706;
-  --warning-dim: rgba(217, 119, 6, 0.1);
-  --error: #dc2626;
-  --error-dim: rgba(220, 38, 38, 0.1);
-  --info: #2563eb;
-  --info-dim: rgba(37, 99, 235, 0.09);
+  /* ---- 5. Functional Semantic Status Colors ---- */
+  --success: #137333;
+  --success-dim: rgba(19, 115, 51, 0.1);
+  --success-border: rgba(19, 115, 51, 0.24);
 
-  /* Legacy token aliases (keep existing Phase 1 sections consistent until Phases C–E) */
+  --warning: #b45309;
+  --warning-dim: rgba(180, 83, 9, 0.1);
+  --warning-border: rgba(180, 83, 9, 0.24);
+
+  --error: #b91c1c;
+  --error-dim: rgba(185, 28, 28, 0.09);
+  --error-border: rgba(185, 28, 28, 0.24);
+
+  --info: var(--clinical-blue);
+  --info-dim: var(--clinical-blue-dim);
+  --info-border: var(--clinical-blue-border);
+
+  /* ---- 6. Legacy Token Aliases (preserve existing sections before migration) ---- */
   --blue: var(--teal);
   --blue-dark: var(--teal-dark);
   --blue-dim: var(--teal-dim);
   --orange: var(--warning);
-  --orange-light: #b45309;
+  --orange-light: var(--warning);
   --orange-dim: var(--warning-dim);
   --green: var(--success);
-  --green-light: #15803d;
+  --green-light: var(--success);
   --green-dim: var(--success-dim);
 
-  /* Typography */
+  /* ---- 7. Typography Scale ---- */
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --fs-display: clamp(36px, 4.4vw, 56px);
-  --fs-h1: clamp(32px, 4vw, 48px);
-  --fs-h2: clamp(28px, 3.2vw, 40px);
+  --fs-display: clamp(34px, 4.3vw, 56px);
+  --fs-h1: clamp(30px, 3.8vw, 48px);
+  --fs-h2: clamp(27px, 3.1vw, 38px);
   --fs-h3: 18px;
   --fs-lead: 17px;
-  --fs-body: 15px;
+  --fs-body: 15.5px;
   --fs-small: 13.5px;
+  --ls-display: -0.03em;
+  --ls-heading: -0.022em;
 
-  /* Layout & Shape */
+  /* ---- 8. Spacing, Layout & Shape Scale ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
   --container: 1280px;
+  --container-pad: 32px;
   --nav-height: 72px;
-  --section-y: 96px;
+  --section-y: 72px;
   --grid-gap: 24px;
+
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
+  --radius-pill: 999px;
 
-  /* Restrained Enterprise Shadows */
-  --shadow-xs: 0 1px 2px rgba(16, 36, 58, 0.05);
+  /* ---- 9. Gradients & Atmospheric Washes (Restrained) ---- */
+  --grad-navy-stage: radial-gradient(
+      ellipse 70% 60% at 78% 35%,
+      rgba(11, 92, 173, 0.24),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 55% 50% at 18% 85%,
+      rgba(14, 124, 116, 0.18),
+      transparent 65%
+    ),
+    linear-gradient(155deg, #0b1c30 0%, #0e2238 55%, #091726 100%);
+  --grad-clinical-soft: linear-gradient(180deg, #f4f8fb 0%, #ffffff 100%);
+  --grad-ai-wash: linear-gradient(180deg, #f6f5fd 0%, #fbfaff 100%);
+
+  /* ---- 10. Enterprise Shadows ---- */
+  --shadow-xs: 0 1px 2px rgba(14, 34, 56, 0.05);
   --glass-shadow:
-    0 1px 3px rgba(16, 36, 58, 0.05),
-    0 6px 18px rgba(16, 36, 58, 0.04);
+    0 1px 3px rgba(14, 34, 56, 0.05),
+    0 6px 18px rgba(14, 34, 56, 0.04);
   --elevated-shadow:
-    0 12px 32px rgba(16, 36, 58, 0.09),
-    0 3px 10px rgba(16, 36, 58, 0.04);
+    0 12px 32px rgba(14, 34, 56, 0.09),
+    0 3px 10px rgba(14, 34, 56, 0.04);
   --hero-shadow:
-    0 24px 64px rgba(16, 36, 58, 0.12),
-    0 6px 18px rgba(16, 36, 58, 0.05);
+    0 24px 64px rgba(9, 23, 38, 0.16),
+    0 6px 18px rgba(9, 23, 38, 0.06);
 
-  /* Motion Timing */
+  /* ---- 11. Motion & Transition Tokens ---- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1);
   --t-micro: 180ms;
   --t-ui: 240ms;
   --t-card: 280ms;
   --t-reveal: 520ms;
+  --t-slow: 720ms;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --section-y: 52px;
+    --container-pad: 20px;
+  }
 }

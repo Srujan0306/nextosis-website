@@ -1,85 +1,127 @@
+import { useState } from 'react';
 import { ABOUT_DATA } from '../../data/about';
+import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { DynamicIcon } from '../common/DynamicIcon';
-import { SectionWrapper } from '../common/SectionWrapper';
 
 export function AboutSection() {
+  const { ref, visible } = useScrollReveal<HTMLElement>(0.1);
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
+
   return (
-    <SectionWrapper
+    <section
       id="about"
-      eyebrow={ABOUT_DATA.eyebrow}
-      title={ABOUT_DATA.title}
-      subtitle={ABOUT_DATA.intro}
-      variant="soft"
-      sceneHook={{ sceneId: 'about-architecture', cameraAnchor: 'overview' }}
+      ref={ref}
+      className={`section section--warm s6-about-section ${visible ? 'is-revealed' : ''}`}
+      data-scene-id="about-architecture"
+      aria-labelledby="about-heading"
     >
-      <div className="about-grid">
-        <div>
-          <p className="about-body">{ABOUT_DATA.body}</p>
-          <div className="about-highlights">
-            {ABOUT_DATA.highlights.map((item) => (
-              <div key={item.title} className="about-highlight-item">
-                <div className="icon-box">
-                  <DynamicIcon name={item.iconName} size={20} />
-                </div>
-                <div>
-                  <span className="about-highlight-title">{item.title} </span>
-                  <span className="about-highlight-desc">
-                    {item.description}
+      <div className="container">
+        <div className="s6-about-grid">
+          <div className="s6-about-copy">
+            <span className="s6-about-eyebrow">{ABOUT_DATA.eyebrow}</span>
+            <h2 id="about-heading" className="saas-section-title">
+              {ABOUT_DATA.title}
+            </h2>
+            <p className="s6-about-intro">{ABOUT_DATA.intro}</p>
+            <p className="s6-about-body">{ABOUT_DATA.body}</p>
+
+            <ul className="s6-about-points">
+              {ABOUT_DATA.highlights.map((item, idx) => (
+                <li key={item.title} className={`s6-about-point ${idx === 1 ? 'is-blue' : ''}`}>
+                  <span className="s6-about-icon" aria-hidden="true">
+                    <DynamicIcon name={item.iconName} size={18} />
                   </span>
-                </div>
-              </div>
-            ))}
+                  <div>
+                    <strong>{item.title}</strong>{' '}
+                    <span>{item.description}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
 
-        <div className="arch-diagram" aria-label="Nextosis Platform Architecture">
-          <div className="arch-diagram-head">{ABOUT_DATA.diagram.header}</div>
+          <div className="s6-arch-panel" aria-label="Nextosis Platform Architecture">
+            <div className="s6-arch-head">
+              <div>
+                <span className="s6-arch-title">{ABOUT_DATA.diagram.header}</span>
+                <span className="s6-arch-sub">Hover a layer to highlight</span>
+              </div>
+              <span className="s6-arch-pill">Unified Core</span>
+            </div>
 
-          {ABOUT_DATA.diagram.groups.map((group) => (
-            <div key={group.label}>
-              <div className="arch-group-label">{group.label}</div>
-              <div className="arch-chips">
-                {group.items.map((item) => (
-                  <span key={item} className="arch-chip">
-                    {item}
+            <div className="s6-arch-groups">
+              {ABOUT_DATA.diagram.groups.map((group) => {
+                const isFocused = activeGroup === group.label;
+                return (
+                  <div
+                    key={group.label}
+                    className={`s6-arch-group ${isFocused ? 'is-focused' : ''}`}
+                    onMouseEnter={() => setActiveGroup(group.label)}
+                    onMouseLeave={() => setActiveGroup(null)}
+                  >
+                    <div className="s6-arch-label">{group.label}</div>
+                    <div className="s6-arch-chips">
+                      {group.items.map((item) => {
+                        const isAi = item === 'AI';
+                        return (
+                          <span
+                            key={item}
+                            className={`s6-arch-chip ${isAi ? 'is-ai' : ''}`}
+                          >
+                            {item}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="s6-arch-foot">
+              <span className="s6-arch-label" style={{ marginBottom: 0 }}>
+                {ABOUT_DATA.diagram.choiceLabel}
+              </span>
+              <div className="s6-arch-choices">
+                {ABOUT_DATA.diagram.choices.map((choice, idx) => (
+                  <span
+                    key={choice}
+                    className={`s6-arch-choice ${idx === 0 ? 'is-blue' : 'is-teal'}`}
+                  >
+                    {choice}
                   </span>
                 ))}
               </div>
             </div>
-          ))}
-
-          <div className="arch-choice-row">
-            <span className="arch-group-label" style={{ marginBottom: 0 }}>
-              {ABOUT_DATA.diagram.choiceLabel}
-            </span>
-            <div className="arch-choice-pills">
-              {ABOUT_DATA.diagram.choices.map((choice) => (
-                <span key={choice} className="pill pill--blue">
-                  {choice}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
-      </div>
 
-      <div className="stats-band">
-        {ABOUT_DATA.stats.map((stat) => (
-          <div key={stat.label} className="stat-item">
-            <div className="stat-value">{stat.value}</div>
-            <div className="stat-label">{stat.label}</div>
-          </div>
-        ))}
-      </div>
+        {/* Verified Metrics Ribbon */}
+        <div className="s6-kpi-ribbon">
+          {ABOUT_DATA.stats.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className={`s6-kpi-cell ${idx % 2 === 0 ? 'is-blue' : 'is-teal'}`}
+            >
+              <div className="s6-kpi-val">{stat.value}</div>
+              <div className="s6-kpi-lbl">{stat.label}</div>
+            </div>
+          ))}
+        </div>
 
-      <div className="grid-2">
-        {ABOUT_DATA.visionMission.map((item) => (
-          <div key={item.title} className="card vision-card">
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-          </div>
-        ))}
+        {/* Editorial Vision & Mission Pair */}
+        <div className="s6-vm-grid">
+          {ABOUT_DATA.visionMission.map((item, idx) => (
+            <article
+              key={item.title}
+              className={`s6-vm-card ${idx === 0 ? 'is-blue' : 'is-teal'}`}
+            >
+              <span className="s6-vm-kicker">{item.title}</span>
+              <p>{item.description}</p>
+            </article>
+          ))}
+        </div>
       </div>
-    </SectionWrapper>
+    </section>
   );
 }

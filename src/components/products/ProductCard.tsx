@@ -6,9 +6,10 @@ import { DynamicIcon } from '../common/DynamicIcon';
 
 interface ProductCardProps {
   product: ProductItem;
+  featured?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, featured = false }: ProductCardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const meta = PRODUCT_PREVIEW_MAP[product.id] ?? {
     tone: 'teal' as const,
@@ -40,7 +41,7 @@ export function ProductCard({ product }: ProductCardProps) {
     <article
       ref={cardRef}
       id={product.id}
-      className={`saas-product-card saas-product-card--${meta.tone}`}
+      className={`saas-product-card saas-product-card--${meta.tone} ${featured ? 'is-featured' : 'is-compact'}`}
       data-product-category={product.category}
       data-scene-id={product.sceneHook?.sceneId}
       data-camera-anchor={product.sceneHook?.cameraAnchor}
