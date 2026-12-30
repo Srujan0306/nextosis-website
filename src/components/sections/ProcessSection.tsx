@@ -1,17 +1,22 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { PROCESS_HEADER, PROCESS_STEPS } from '../../data/services';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { useScrollPinIndex } from '../../hooks/useScrollPinIndex';
-import { HeartbeatLine } from '../common/HeartbeatLine';
+import { EcgMonitorBar } from '../common/EcgMonitorBar';
 
 export function ProcessSection() {
   const { ref, visible } = useScrollReveal<HTMLElement>(0.1);
   const total = PROCESS_STEPS.length;
   const { runwayRef, activeIdx, jumpToIdx } = useScrollPinIndex(total);
+  const [beatSeed, setBeatSeed] = useState(1);
   const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const activeStep = PROCESS_STEPS[activeIdx] ?? PROCESS_STEPS[0];
-  const progressPct = total > 1 ? (activeIdx / (total - 1)) * 100 : 100;
+  const progressPct = total > 0 ? ((activeIdx + 1) / total) * 100 : 100;
+
+  useEffect(() => {
+    setBeatSeed((s) => s + 1);
+  }, [activeIdx]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
     let next = idx;
@@ -57,17 +62,14 @@ export function ProcessSection() {
 
         <div ref={runwayRef} className="sp-runway sp-runway--4">
           <div className="sp-sticky">
+            {/* ECG monitor sits cleanly ABOVE the step numbers (never overlapping) */}
+            <EcgMonitorBar
+              progress={progressPct}
+              seed={beatSeed}
+              beats={4}
+              className="s9-proc-ecg-top"
+            />
             <div className="s9-proc-shell">
-          <HeartbeatLine
-            progress={progressPct}
-            startColor="#0b5cad"
-            color="#0e7c74"
-            trackColor="#d6e2ec"
-            pulses={4}
-            height={22}
-            className="s9-proc-track hb-track-overlay"
-          />
-
           <div className="s9-proc-grid" role="tablist" aria-label="Implementation steps">
             {PROCESS_STEPS.map((step, idx) => {
               const isSelected = idx === activeIdx;

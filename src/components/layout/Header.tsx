@@ -6,11 +6,12 @@ import { PRODUCTS_LIST } from '../../data/products';
 import { DynamicIcon } from '../common/DynamicIcon';
 
 const CENTER_LINKS = [
+  { label: 'Ecosystem', href: '#ecosystem' },
+  { label: 'Journey', href: '#workflow' },
+  { label: 'Workspaces', href: '#workspaces' },
   { label: 'Platform', href: '#platform' },
-  { label: 'Industries', href: '#industries' },
+  { label: 'AI Centre', href: '#ai-capabilities' },
   { label: 'Security', href: '#security' },
-  { label: 'Services', href: '#services' },
-  { label: 'About', href: '#about' },
 ];
 
 const PRODUCT_TONE: Record<string, 'teal' | 'violet' | 'info' | 'success' | 'warning'> = {
@@ -30,6 +31,7 @@ export function Header() {
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
   const [activeSection, setActiveSection] = useState<string>('');
   const dropdownRef = useRef<HTMLLIElement>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -60,7 +62,12 @@ export function Header() {
   };
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+      const doc = document.documentElement;
+      const max = Math.max(doc.scrollHeight - window.innerHeight, 1);
+      setScrollPct(Math.min(Math.max((window.scrollY / max) * 100, 0), 100));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -159,11 +166,14 @@ export function Header() {
       <a href="#main" className="skip-link">
         Skip to main content
       </a>
+      <div className="ax-scroll-progress" aria-hidden="true">
+        <div className="ax-scroll-progress-fill" style={{ width: `${scrollPct}%` }} />
+      </div>
       <header
-        className={`saas-nav s15-nav ${isScrolled ? 'is-scrolled' : ''}`}
+        className={`saas-nav ax-nav ${isScrolled ? 'is-scrolled' : ''}`}
         role="banner"
       >
-        <div className="container saas-nav-inner">
+        <div className="ax-nav-inner">
           {/* Left: Official Nextosis Logo (unchanged) */}
           <Link
             to="/"
@@ -302,8 +312,8 @@ export function Header() {
                 handleAnchorClick('#contact');
               }}
             >
-              <span>Request a Demo</span>
-              <ArrowRight size={15} aria-hidden="true" />
+              <span>Book a Demo</span>
+              <ArrowRight size={14} aria-hidden="true" />
             </a>
           </div>
 
@@ -415,8 +425,8 @@ export function Header() {
                 handleAnchorClick('#contact');
               }}
             >
-              <span>Request a Demo</span>
-              <ArrowRight size={15} aria-hidden="true" />
+              <span>Book a Demo</span>
+              <ArrowRight size={14} aria-hidden="true" />
             </a>
           </div>
         </div>

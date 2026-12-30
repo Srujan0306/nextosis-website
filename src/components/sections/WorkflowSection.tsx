@@ -1,251 +1,341 @@
-import { useRef, type KeyboardEvent } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BedDouble,
-  ClipboardCheck,
-  FlaskConical,
-  Pill,
-  Receipt,
-  Stethoscope,
-} from 'lucide-react';
-import { useScrollReveal } from '../../hooks/useScrollReveal';
-import { useScrollPinIndex } from '../../hooks/useScrollPinIndex';
-import { HeartbeatLine } from '../common/HeartbeatLine';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Check } from 'lucide-react';
 
-const WORKFLOW_STEPS = [
+/**
+ * Generates a realistic, slightly randomized ECG (P-Q-R-S-T) monitor path
+ * spanning x = 0..1000, baseline y = 26, height = 44.
+ * Re-seeded on every step transition so every movement feels like a real monitor.
+ */
+function buildRandomEcgPath(seed: number): string {
+  const rand = (n: number) => {
+    const x = Math.sin((seed + 1) * 91.345 + n * 47.921) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  const base = 26;
+  const segments = 6;
+  const segW = 1000 / segments;
+  let d = `M 0 ${base}`;
+
+  for (let i = 0; i < segments; i++) {
+    const x0 = i * segW;
+    const jitter = (rand(i * 11 + 1) - 0.5) * 14;
+    const peakAmp = 15 + rand(i * 11 + 2) * 8; // crisp tall R-peak
+    const qDip = 4 + rand(i * 11 + 3) * 3;
+    const sDip = 6 + rand(i * 11 + 4) * 5;
+    const pAmp = 2.5 + rand(i * 11 + 5) * 2;
+    const tAmp = 4 + rand(i * 11 + 6) * 3.5;
+
+    const c = x0 + segW * 0.48 + jitter;
+    const pStart = c - 34;
+    const pPeak = c - 26;
+    const pEnd = c - 18;
+    const qX = c - 9;
+    const rX = c - 1;
+    const sX = c + 7;
+    const tStart = c + 17;
+    const tPeak = c + 28;
+    const tEnd = c + 40;
+
+    d +=
+      ` L ${pStart.toFixed(1)} ${base}` +
+      ` Q ${pPeak.toFixed(1)} ${(base - pAmp).toFixed(1)} ${pEnd.toFixed(1)} ${base}` +
+      ` L ${qX.toFixed(1)} ${(base + qDip).toFixed(1)}` +
+      ` L ${rX.toFixed(1)} ${(base - peakAmp).toFixed(1)}` +
+      ` L ${sX.toFixed(1)} ${(base + sDip).toFixed(1)}` +
+      ` L ${(sX + 5).toFixed(1)} ${base}` +
+      ` L ${tStart.toFixed(1)} ${base}` +
+      ` Q ${tPeak.toFixed(1)} ${(base - tAmp).toFixed(1)} ${tEnd.toFixed(1)} ${base}` +
+      ` L ${(x0 + segW).toFixed(1)} ${base}`;
+  }
+  return d;
+}
+
+const JOURNEY_STEPS = [
   {
     num: '01',
-    icon: ClipboardCheck,
     title: 'Registration',
-    desk: 'Front Desk',
-    desc: 'Capture patient details, fee, token, and OPD sheet once.',
+    pendingNote: 'Awaiting patient check-in',
+    activeNote: 'Capturing token & OPD sheet',
+    doneNote: 'Linked in workflow',
     detail:
-      'Bookings from reception, WhatsApp, phone, and kiosk sit together so front-desk staff register patients, collect consultation fees, and issue tokens from a single screen.',
+      'Capture patient details, consultation fee, token number, and OPD sheet on a single screen without duplicate entry.',
   },
   {
     num: '02',
-    icon: Stethoscope,
     title: 'Consultation',
-    desk: 'Doctor Desk',
-    desc: 'Doctor calls the queue, prescribes, and orders tests.',
+    pendingNote: 'Awaiting doctor call',
+    activeNote: 'Prescription in progress',
+    doneNote: 'Connected record',
     detail:
-      'Doctors view the live waiting queue, write prescriptions or tablet notes in local languages, and send lab and pharmacy orders directly without paper slips.',
+      'Doctors see their live queue, write prescriptions on computer or tablet, and send orders directly to lab and pharmacy.',
   },
   {
     num: '03',
-    icon: FlaskConical,
     title: 'Laboratory',
-    desk: 'Diagnostics',
-    desc: 'Orders arrive instantly from sample collection to report.',
+    pendingNote: 'Orders awaiting collection',
+    activeNote: 'Processing test orders',
+    doneNote: 'Verified report',
     detail:
-      'Every test order written at the OPD desk or inpatient ward shows up in the lab immediately, tracked cleanly from collection to signed report.',
+      'Every test order placed at the OPD desk or inpatient ward shows up in the lab immediately from sample collection to report.',
   },
   {
     num: '04',
-    icon: Pill,
     title: 'Pharmacy',
-    desk: 'Dispensing',
-    desc: 'Dispense from tracked batches with expiry visibility.',
+    pendingNote: 'Pending batch dispense',
+    activeNote: 'Dispensing medicines',
+    doneNote: 'Batch recorded',
     detail:
-      'Prescriptions flow straight to pharmacy with batch-level tracking, multi-store visibility, and early expiry alerts before stock is lost.',
+      'Dispense medicines from tracked batches with expiry visibility so nothing runs out unexpectedly.',
   },
   {
     num: '05',
-    icon: Receipt,
     title: 'Billing',
-    desk: 'Accounts',
-    desc: 'Charges pull from your price list — nothing billed twice.',
+    pendingNote: 'Awaiting charge sync',
+    activeNote: 'Reconciling charges',
+    doneNote: 'Charges synced',
     detail:
-      'Fees, admissions, advances, and ward orders automatically reach one bill using your hospital’s own price list, with every change recorded.',
+      'Orders written on the ward or desk flow into the bill automatically — fewer missed items and nothing billed twice.',
   },
   {
     num: '06',
-    icon: BedDouble,
     title: 'Discharge',
-    desk: 'Inpatient Ward',
-    desc: 'All ward orders already linked for faster sign-off.',
+    pendingNote: 'Final sign-off pending',
+    activeNote: 'Preparing summary',
+    doneNote: 'Discharge complete',
     detail:
-      'Because orders and consents stay connected throughout the stay, final billing and discharge clearance happen faster with fewer missed items.',
+      'With every department sharing one patient record, final billing and discharge sign-off stay quick and traceable.',
   },
 ];
 
+/**
+ * Automated state machine matching the AICXO reference:
+ *  stepIdx = 0        -> RED   ("ATTENTION REQUIRED" / "AT RISK")
+ *  stepIdx = 1 .. 5   -> ORANGE ("WORK IN PROGRESS" / "IN PROGRESS")
+ *  stepIdx = 6        -> GREEN  ("WORKFLOW ORGANISED" / "DISCHARGE-READY")
+ */
 export function WorkflowSection() {
-  const { ref, visible } = useScrollReveal<HTMLElement>(0.12);
-  const total = WORKFLOW_STEPS.length;
-  const { runwayRef, activeIdx, jumpToIdx } = useScrollPinIndex(total);
-  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const activeStep = WORKFLOW_STEPS[activeIdx];
-  const ActiveIcon = activeStep.icon;
-  const prevStep = activeIdx > 0 ? WORKFLOW_STEPS[activeIdx - 1] : null;
-  const nextStep = activeIdx < total - 1 ? WORKFLOW_STEPS[activeIdx + 1] : null;
-  const progressPct = total > 1 ? (activeIdx / (total - 1)) * 100 : 100;
+  const [stepIdx, setStepIdx] = useState(0);
+  const [beatSeed, setBeatSeed] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const total = JOURNEY_STEPS.length; // 6
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    let target = idx;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      target = (idx + 1) % total;
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      target = (idx - 1 + total) % total;
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      target = 0;
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      target = total - 1;
-    } else {
-      return;
-    }
-    jumpToIdx(target);
-    btnRefs.current[target]?.focus();
-  };
+  // Default steady monitor cadence — advances automatically step by step
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      setStepIdx((prev) => (prev >= total ? 0 : prev + 1));
+      setBeatSeed((s) => s + 1);
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [paused, total]);
+
+  const ecgPath = useMemo(() => buildRandomEcgPath(beatSeed), [beatSeed]);
+
+  const phase: 'red' | 'orange' | 'green' =
+    stepIdx === 0 ? 'red' : stepIdx >= total ? 'green' : 'orange';
+
+  const progressPct = phase === 'red' ? 6 : (stepIdx / total) * 100;
+  const activeStep =
+    stepIdx === 0
+      ? null
+      : stepIdx >= total
+        ? JOURNEY_STEPS[total - 1]
+        : JOURNEY_STEPS[stepIdx - 1];
+
+  const primaryPill =
+    phase === 'red'
+      ? 'Attention Required'
+      : phase === 'green'
+        ? 'Workflow Organised'
+        : 'Work in Progress';
+
+  const secondaryPill =
+    phase === 'red'
+      ? 'At Risk'
+      : phase === 'green'
+        ? 'Discharge-Ready'
+        : 'In Progress';
+
+  const bannerKicker =
+    phase === 'red'
+      ? 'Disconnected Records'
+      : phase === 'green'
+        ? 'Discharge-Ready'
+        : 'Workflow Connecting';
+
+  const bannerTitle =
+    phase === 'red'
+      ? 'Paper slips and siloed desks slow patient care down.'
+      : phase === 'green'
+        ? 'Every desk connected and patient record ready for discharge.'
+        : `${activeStep?.title}: connecting records across departments.`;
+
+  const bannerDetail =
+    phase === 'red'
+      ? 'Without one shared workflow, reception, lab, pharmacy, and billing retype the same patient details and risk missed charges.'
+      : phase === 'green'
+        ? 'From registration through consultation, lab, pharmacy, and billing, every update stays tied to one traceable patient record.'
+        : activeStep?.detail ?? '';
+
+  const statTop =
+    phase === 'red'
+      ? 'Pending Action'
+      : phase === 'green'
+        ? 'Completed State'
+        : 'Documented Order';
+
+  const statVal =
+    phase === 'red'
+      ? `0 / ${total} linked`
+      : phase === 'green'
+        ? `${total} / ${total} organised`
+        : `${stepIdx} / ${total} linked`;
 
   return (
     <section
       id="workflow"
-      ref={ref}
-      className={`section saas-workflow-section s6-workflow-section ${visible ? 'is-revealed' : ''}`}
+      className={`ax-journey-section is-phase-${phase}`}
       aria-labelledby="workflow-heading"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
     >
       <div className="container">
-        <div className="s6-wf-head">
-          <div className="s6-wf-head-copy">
-            <span className="pjf-cyan-eyebrow">CONNECTED WORKFLOW</span>
-            <h2 id="workflow-heading" className="pjf-dark-title">
-              From Patient Arrival to Discharge — Connected
+        <div className="ax-journey-head">
+          <div>
+            <span className="ax-eyebrow">
+              <span className="ax-dot" aria-hidden="true" />
+              <span>Patient Journey Flow</span>
+            </span>
+            <h2 id="workflow-heading" className="ax-h2">
+              FROM WAITING ROOM
+              <br />
+              <span className="ax-accent">TO DISCHARGE-READY.</span>
             </h2>
-            <p className="pjf-dark-subtitle">
-              Select any stage to follow how one hospital record moves across every
-              desk — zero re-entry from registration to discharge.
+            <p className="ax-subtitle" style={{ marginTop: 14 }}>
+              Watch the workflow progress automatically from disconnected risk
+              (red) through active care (orange) to discharge-ready (green).
             </p>
           </div>
-          <div className="s6-wf-progress-meta" aria-live="polite">
-            <span className="s6-wf-counter">
-              {String(activeIdx + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </span>
-            <span className="s6-wf-counter-label">Patient journey stage</span>
+
+          <div className="ax-journey-pills">
+            <span className="ax-status-pill is-state">● {primaryPill}</span>
+            <span className="ax-status-pill">{secondaryPill}</span>
           </div>
         </div>
 
-        <div ref={runwayRef} className="sp-runway sp-runway--6">
-          <div className="sp-sticky">
-            {/* Connected Interactive Stage Rail */}
-            <div className="s6-wf-rail-wrap">
-          <HeartbeatLine
-            progress={progressPct}
-            startColor="#0b5cad"
-            color="#14b8a6"
-            trackColor="rgba(255,255,255,0.18)"
-            pulses={6}
-            height={22}
-            className="s6-wf-track hb-track-overlay"
-          />
+        <div className="ax-journey-track-labels" aria-hidden="true">
+          <span className="ax-lbl-red">Pending Risk</span>
+          <span className="ax-lbl-amber">Work in Progress</span>
+          <span className="ax-lbl-green">Workflow Organised</span>
+        </div>
 
-          <div
-            className="s6-wf-rail"
-            role="tablist"
-            aria-label="Hospital patient journey stages"
+        <div className="ax-journey-bar" aria-hidden="true">
+          <svg
+            className="ax-ecg-svg"
+            viewBox="0 0 1000 44"
+            preserveAspectRatio="none"
           >
-            {WORKFLOW_STEPS.map(({ num, icon: Icon, title, desc }, idx) => {
-              const isSelected = idx === activeIdx;
-              const isComplete = idx < activeIdx;
-              return (
-                <button
-                  key={num}
-                  ref={(el) => {
-                    btnRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`wf-tab-${num}`}
-                  aria-controls="wf-spotlight-panel"
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  className={`s6-wf-node-btn ${isSelected ? 'is-selected' : ''} ${isComplete ? 'is-complete' : ''}`}
-                  style={{ ['--step-i' as string]: idx }}
-                  onClick={() => jumpToIdx(idx)}
-                  onKeyDown={(e) => handleKeyDown(e, idx)}
-                >
-                  <span className="s6-wf-node-top">
-                    <span className="s6-wf-circle" aria-hidden="true">
-                      <Icon size={19} />
+            <defs>
+              <linearGradient id="axEcgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#dc4c3e" />
+                <stop offset="50%" stopColor="#f5941e" />
+                <stop offset="100%" stopColor="#2e7d4a" />
+              </linearGradient>
+              <clipPath id="axEcgClip">
+                <rect
+                  x="0"
+                  y="0"
+                  width={`${progressPct}%`}
+                  height="44"
+                  style={{ transition: 'width 520ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </clipPath>
+            </defs>
+
+            {/* Dim upcoming monitor trace */}
+            <path
+              d={ecgPath}
+              fill="none"
+              stroke="rgba(27,32,88,0.16)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Active Red -> Orange -> Green randomized ECG trace */}
+            <path
+              key={beatSeed}
+              d={ecgPath}
+              fill="none"
+              stroke="url(#axEcgGrad)"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="1200"
+              clipPath="url(#axEcgClip)"
+              className="ax-ecg-draw"
+            />
+          </svg>
+          <span
+            className="ax-ecg-pulse-dot"
+            style={{ left: `${Math.min(Math.max(progressPct, 1.2), 98.8)}%` }}
+          />
+        </div>
+
+        <div className="ax-journey-grid" role="tablist" aria-label="Patient journey stages">
+          {JOURNEY_STEPS.map((step, idx) => {
+            const cardStep = idx + 1;
+            const isComplete = stepIdx >= total || cardStep < stepIdx;
+            const isActive = stepIdx > 0 && stepIdx < total && cardStep === stepIdx;
+            const note = isComplete
+              ? step.doneNote
+              : isActive
+                ? step.activeNote
+                : step.pendingNote;
+
+            return (
+              <button
+                key={step.num}
+                type="button"
+                role="tab"
+                aria-selected={isActive || (phase === 'green' && idx === total - 1)}
+                className={`ax-journey-card ${isComplete ? 'is-complete' : ''} ${isActive ? 'is-active' : ''}`}
+                onClick={() => {
+                  setStepIdx(cardStep);
+                  setBeatSeed((s) => s + 1);
+                  setPaused(true);
+                }}
+              >
+                <div>
+                  <div className="ax-journey-card-top">
+                    <span className="ax-journey-num">{step.num}</span>
+                    <span className="ax-journey-arrow" aria-hidden="true">
+                      {isComplete ? <Check size={13} strokeWidth={2.8} /> : <ArrowRight size={13} />}
                     </span>
-                    <span className="s6-wf-num">{num}</span>
-                  </span>
-                  <span className="s6-wf-node-title">{title}</span>
-                  <span className="s6-wf-node-desc">{desc}</span>
-                </button>
-              );
-            })}
-          </div>
+                  </div>
+                  <h3>{step.title}</h3>
+                </div>
+                <span className="ax-journey-card-note">{note}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Interactive Stage Spotlight + Shared Record Handoff Chain */}
-        <div
-          id="wf-spotlight-panel"
-          key={activeStep.num}
-          role="tabpanel"
-          aria-labelledby={`wf-tab-${activeStep.num}`}
-          className="s6-wf-spotlight"
-        >
-          <div className="s6-wf-spot-main">
-            <span className="s6-wf-spot-icon" aria-hidden="true">
-              <ActiveIcon size={22} />
-            </span>
-            <div className="s6-wf-spot-text">
-              <div className="s6-wf-spot-badges">
-                <span className="s6-wf-stage-pill">STAGE {activeStep.num}</span>
-                <span className="s6-wf-desk-pill">{activeStep.desk}</span>
-              </div>
-              <h3>{activeStep.title}</h3>
-              <p>{activeStep.detail}</p>
-            </div>
+        <div className="ax-journey-banner" role="status" aria-live="polite">
+          <div>
+            <span className="ax-journey-banner-kicker">{bannerKicker}</span>
+            <h3>{bannerTitle}</h3>
+            <p>{bannerDetail}</p>
           </div>
 
-          <div className="s6-wf-handoff" aria-label="Shared patient record flow">
-            <div className="s6-wf-chain">
-              <div className={`s6-wf-chain-node ${prevStep ? '' : 'is-empty'}`}>
-                <span className="s6-wf-chain-lbl">From</span>
-                <strong>{prevStep ? prevStep.title : 'Patient Arrival'}</strong>
-              </div>
-              <ArrowRight size={15} className="s6-wf-chain-arrow" aria-hidden="true" />
-              <div className="s6-wf-chain-node is-current">
-                <span className="s6-wf-chain-lbl">Active</span>
-                <strong>{activeStep.title}</strong>
-              </div>
-              <ArrowRight size={15} className="s6-wf-chain-arrow" aria-hidden="true" />
-              <div className={`s6-wf-chain-node ${nextStep ? '' : 'is-empty'}`}>
-                <span className="s6-wf-chain-lbl">Next</span>
-                <strong>{nextStep ? nextStep.title : 'Record Closed'}</strong>
-              </div>
+          <div className="ax-journey-stat">
+            <span className="ax-dot" aria-hidden="true" />
+            <div>
+              <span className="ax-journey-stat-top">{statTop}</span>
+              <span className="ax-journey-stat-val">{statVal}</span>
             </div>
-
-            <div className="s6-wf-controls">
-              <button
-                type="button"
-                className="s6-wf-nav-btn"
-                disabled={activeIdx === 0}
-                onClick={() => jumpToIdx(Math.max(0, activeIdx - 1))}
-                aria-label="Previous workflow stage"
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-                <span>Previous</span>
-              </button>
-              <button
-                type="button"
-                className="s6-wf-nav-btn is-next"
-                disabled={activeIdx === total - 1}
-                onClick={() => jumpToIdx(Math.min(total - 1, activeIdx + 1))}
-                aria-label="Next workflow stage"
-              >
-                <span>Next stage</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
           </div>
         </div>
       </div>
