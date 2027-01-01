@@ -332,6 +332,31 @@ body {
   overflow: hidden;
 }
 
+.ax-hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ax-hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0.85;
+  filter: saturate(1.08) brightness(1.06);
+}
+
+.ax-hero-bg-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(250, 250, 252, 0.38) 0%, rgba(250, 250, 252, 0.14) 55%, rgba(250, 250, 252, 0.04) 100%),
+    linear-gradient(180deg, rgba(250, 250, 252, 0.22) 0%, rgba(250, 250, 252, 0.05) 55%, rgba(250, 250, 252, 0.36) 100%);
+}
+
 .ax-hero-curves {
   position: absolute;
   inset: 0;
@@ -1765,7 +1790,32 @@ body {
    -------------------------------------------------------------------------- */
 @media (max-width: 1120px) {
   .ax-hero-nodes,
-  .ax-hero-curves {
+  .ax-hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ax-hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0.85;
+  filter: saturate(1.08) brightness(1.06);
+}
+
+.ax-hero-bg-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(250, 250, 252, 0.38) 0%, rgba(250, 250, 252, 0.14) 55%, rgba(250, 250, 252, 0.04) 100%),
+    linear-gradient(180deg, rgba(250, 250, 252, 0.22) 0%, rgba(250, 250, 252, 0.05) 55%, rgba(250, 250, 252, 0.36) 100%);
+}
+
+.ax-hero-curves {
     display: none;
   }
   .ax-journey-grid {

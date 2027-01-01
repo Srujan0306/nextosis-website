@@ -34,6 +34,16 @@ export function HeroSection() {
 
   return (
     <section id="top" className="ax-hero" aria-labelledby="hero-heading">
+      {/* Subtle hospital background image + soft editorial veil */}
+      <div className="ax-hero-bg" aria-hidden="true">
+        <img
+          src="/img/hero/hospital-hero-bg.jpg"
+          alt=""
+          className="ax-hero-bg-img"
+        />
+        <div className="ax-hero-bg-veil" />
+      </div>
+
       {/* Subtle curved connector lines matching AICXO editorial hero */}
       <svg
         className="ax-hero-curves"
